@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/changes/001-create-expense-tracker-schema.sql
   - include:
       file: db/changelog/changes/002-create-expenses-table.sql
+  - include:
+      file: db/changelog/changes/003-create-incomes-table.sql

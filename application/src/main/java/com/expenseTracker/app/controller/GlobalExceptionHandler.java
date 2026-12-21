@@ -1,6 +1,7 @@
 package com.expenseTracker.app.controller;
 
 import com.expenseTracker.domain.exception.InvalidExpenseException;
+import com.expenseTracker.domain.exception.InvalidIncomeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleInvalidExpense(InvalidExpenseException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Invalid expense");
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidIncomeException.class)
+    public ProblemDetail handleInvalidIncome(InvalidIncomeException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Invalid income");
         return problem;
     }
 
