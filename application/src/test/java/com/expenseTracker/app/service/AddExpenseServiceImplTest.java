@@ -1,6 +1,7 @@
 package com.expenseTracker.app.service;
 
 import com.expenseTracker.domain.exception.InvalidExpenseException;
+import com.expenseTracker.domain.exception.UserNotFoundException;
 import com.expenseTracker.domain.model.Expense;
 import com.expenseTracker.domain.port.in.AddExpenseService.AddExpenseCommand;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,11 +31,12 @@ class AddExpenseServiceImplTest {
         service = new AddExpenseServiceImpl(expense -> {
             saved.add(expense);
             return expense;
-        });
+        }, new FakeUserPort());
     }
 
     private static AddExpenseCommand command(String title, String amount, String category, String note) {
-        return new AddExpenseCommand(title, amount == null ? null : new BigDecimal(amount), category, DATE, note);
+        return new AddExpenseCommand(FakeUserPort.KNOWN_USER_ID, title,
+                amount == null ? null : new BigDecimal(amount), category, DATE, note);
     }
 
     private void assertRejected(AddExpenseCommand command, String message) {
@@ -51,6 +53,7 @@ class AddExpenseServiceImplTest {
 
         assertThat(saved).containsExactly(result);
         assertThat(result.id()).isNotBlank();
+        assertThat(result.userId()).isEqualTo(FakeUserPort.KNOWN_USER_ID);
         assertThat(result.title()).isEqualTo("Groceries");
         assertThat(result.amount()).isEqualByComparingTo("42.50");
         assertThat(result.category()).isEqualTo("Food");
@@ -68,7 +71,7 @@ class AddExpenseServiceImplTest {
     @Test
     void defaultsDateToTodayWhenMissing() {
         Expense result = service.addExpense(
-                new AddExpenseCommand("Coffee", new BigDecimal("3"), null, null, null));
+                new AddExpenseCommand(FakeUserPort.KNOWN_USER_ID, "Coffee", new BigDecimal("3"), null, null, null));
 
         assertThat(result.date()).isEqualTo(LocalDate.now());
     }
@@ -161,5 +164,18 @@ class AddExpenseServiceImplTest {
     @Test
     void rejectsNoteOverMaxLength() {
         assertRejected(command("Coffee", "3", null, "n".repeat(1001)), "Note must be at most 1000 characters");
+    }
+
+    // ---------- user ----------
+
+    @Test
+    void rejectsUnknownUser() {
+        AddExpenseCommand command = new AddExpenseCommand(FakeUserPort.UNKNOWN_USER_ID, "Coffee",
+                new BigDecimal("3"), null, DATE, null);
+
+        assertThatThrownBy(() -> service.addExpense(command))
+                .isInstanceOf(UserNotFoundException.class)
+                .hasMessage("User not found: " + FakeUserPort.UNKNOWN_USER_ID);
+        assertThat(saved).isEmpty();
     }
 }

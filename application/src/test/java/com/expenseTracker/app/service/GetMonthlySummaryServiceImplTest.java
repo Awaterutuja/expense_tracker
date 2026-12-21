@@ -18,33 +18,36 @@ class GetMonthlySummaryServiceImplTest {
 
     private static final YearMonth MONTH = YearMonth.of(2026, 12);
     private static final LocalDate DATE = MONTH.atDay(5);
+    private static final String USER_ID = "user-1";
 
     private static Income income(String amount) {
-        return new Income("i-" + amount, "Salary", new BigDecimal(amount), DATE, null);
+        return new Income("i-" + amount, USER_ID, "Salary", new BigDecimal(amount), DATE, null);
     }
 
     private static Expense expense(String amount) {
-        return new Expense("e-" + amount, "Rent", new BigDecimal(amount), null, DATE, null);
+        return new Expense("e-" + amount, USER_ID, "Rent", new BigDecimal(amount), null, DATE, null);
     }
 
     private static MonthlySummary summarize(List<Income> incomes, List<Expense> expenses) {
-        GetIncomeService incomeService = month -> {
+        GetIncomeService incomeService = (userId, month) -> {
+            assertThat(userId).isEqualTo(USER_ID);
             assertThat(month).isEqualTo(MONTH);
             return incomes;
         };
         GetExpenseService expenseService = new GetExpenseService() {
             @Override
-            public List<Expense> getAll() {
+            public List<Expense> getAll(String userId) {
                 throw new UnsupportedOperationException();
             }
 
             @Override
-            public List<Expense> getByMonth(YearMonth month) {
+            public List<Expense> getByMonth(String userId, YearMonth month) {
+                assertThat(userId).isEqualTo(USER_ID);
                 assertThat(month).isEqualTo(MONTH);
                 return expenses;
             }
         };
-        return new GetMonthlySummaryServiceImpl(incomeService, expenseService).getSummary(MONTH);
+        return new GetMonthlySummaryServiceImpl(incomeService, expenseService).getSummary(USER_ID, MONTH);
     }
 
     @Test

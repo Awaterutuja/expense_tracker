@@ -1,6 +1,7 @@
 package com.expenseTracker.app.service;
 
 import com.expenseTracker.domain.exception.InvalidIncomeException;
+import com.expenseTracker.domain.exception.UserNotFoundException;
 import com.expenseTracker.domain.model.Income;
 import com.expenseTracker.domain.port.in.AddIncomeService.AddIncomeCommand;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,11 +31,11 @@ class AddIncomeServiceImplTest {
         service = new AddIncomeServiceImpl(income -> {
             saved.add(income);
             return income;
-        });
+        }, new FakeUserPort());
     }
 
     private static AddIncomeCommand command(String source, String amount, String note) {
-        return new AddIncomeCommand(source, amount == null ? null : new BigDecimal(amount), DATE, note);
+        return new AddIncomeCommand(FakeUserPort.KNOWN_USER_ID, source, amount == null ? null : new BigDecimal(amount), DATE, note);
     }
 
     private void assertRejected(AddIncomeCommand command, String message) {
@@ -50,6 +51,7 @@ class AddIncomeServiceImplTest {
 
         assertThat(saved).containsExactly(result);
         assertThat(result.id()).isNotBlank();
+        assertThat(result.userId()).isEqualTo(FakeUserPort.KNOWN_USER_ID);
         assertThat(result.source()).isEqualTo("Salary");
         assertThat(result.amount()).isEqualByComparingTo("50000");
         assertThat(result.date()).isEqualTo(DATE);
@@ -58,7 +60,7 @@ class AddIncomeServiceImplTest {
 
     @Test
     void defaultsDateToTodayWhenMissing() {
-        Income result = service.addIncome(new AddIncomeCommand("Salary", new BigDecimal("100"), null, null));
+        Income result = service.addIncome(new AddIncomeCommand(FakeUserPort.KNOWN_USER_ID, "Salary", new BigDecimal("100"), null, null));
 
         assertThat(result.date()).isEqualTo(LocalDate.now());
     }
@@ -94,5 +96,15 @@ class AddIncomeServiceImplTest {
     @Test
     void rejectsNoteOverMaxLength() {
         assertRejected(command("Salary", "10", "n".repeat(1001)), "Note must be at most 1000 characters");
+    }
+
+    @Test
+    void rejectsUnknownUser() {
+        AddIncomeCommand command = new AddIncomeCommand(FakeUserPort.UNKNOWN_USER_ID, "Salary",
+                new BigDecimal("10"), DATE, null);
+
+        assertThatThrownBy(() -> service.addIncome(command))
+                .isInstanceOf(UserNotFoundException.class);
+        assertThat(saved).isEmpty();
     }
 }
