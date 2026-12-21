@@ -9,6 +9,7 @@ public interface AddIncomeService {
     Income addIncome(AddIncomeCommand command);
 
     record AddIncomeCommand(
+            String userId,
             String source,
             BigDecimal amount,
             LocalDate date,

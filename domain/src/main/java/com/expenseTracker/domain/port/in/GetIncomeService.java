@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface GetIncomeService {
 
-    List<Income> getByMonth(YearMonth month);
+    List<Income> getByMonth(String userId, YearMonth month);
 }

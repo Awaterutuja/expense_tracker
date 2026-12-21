@@ -15,19 +15,20 @@ import java.util.List;
 public class IncomePersistenceAdapter implements AddIncomePort, GetIncomePort {
 
     private static final String INSERT_INCOME = """
-            INSERT INTO expense_tracker.incomes (id, source, amount, income_date, note)
-            VALUES (:id, :source, :amount, :incomeDate, :note)
+            INSERT INTO expense_tracker.incomes (id, user_id, source, amount, income_date, note)
+            VALUES (:id, :userId, :source, :amount, :incomeDate, :note)
             """;
 
     private static final String SELECT_INCOMES_BY_DATE_RANGE = """
-            SELECT id, source, amount, income_date, note
+            SELECT id, user_id, source, amount, income_date, note
             FROM expense_tracker.incomes
-            WHERE income_date >= :fromDate AND income_date < :toDate
+            WHERE user_id = :userId AND income_date >= :fromDate AND income_date < :toDate
             ORDER BY income_date DESC
             """;
 
     private static final RowMapper<Income> INCOME_ROW_MAPPER = (rs, rowNum) -> new Income(
             rs.getString("id"),
+            rs.getString("user_id"),
             rs.getString("source"),
             rs.getBigDecimal("amount"),
             rs.getObject("income_date", LocalDate.class),
@@ -44,6 +45,7 @@ public class IncomePersistenceAdapter implements AddIncomePort, GetIncomePort {
     public Income save(Income income) {
         jdbcClient.sql(INSERT_INCOME)
                 .param("id", income.id())
+                .param("userId", income.userId())
                 .param("source", income.source())
                 .param("amount", income.amount())
                 .param("incomeDate", income.date())
@@ -55,8 +57,9 @@ public class IncomePersistenceAdapter implements AddIncomePort, GetIncomePort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Income> findByDateRange(LocalDate fromInclusive, LocalDate toExclusive) {
+    public List<Income> findByDateRange(String userId, LocalDate fromInclusive, LocalDate toExclusive) {
         return jdbcClient.sql(SELECT_INCOMES_BY_DATE_RANGE)
+                .param("userId", userId)
                 .param("fromDate", fromInclusive)
                 .param("toDate", toExclusive)
                 .query(INCOME_ROW_MAPPER)

@@ -6,6 +6,7 @@ import com.expenseTracker.domain.port.in.GetExpenseService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,9 +27,10 @@ public class MonthlyExpenseController {
 
     @GetMapping("/monthly")
     public ResponseEntity<MonthlyExpenseResponse> getMonthlyExpenses(
+            @RequestHeader(ApiHeaders.USER_ID) String userId,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month) {
         YearMonth target = month != null ? month : YearMonth.now();
-        List<Expense> expenses = getExpenseService.getByMonth(target);
+        List<Expense> expenses = getExpenseService.getByMonth(userId, target);
         BigDecimal total = expenses.stream()
                 .map(Expense::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

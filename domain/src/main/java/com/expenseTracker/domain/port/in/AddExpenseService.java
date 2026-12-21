@@ -9,6 +9,7 @@ public interface AddExpenseService {
     Expense addExpense(AddExpenseCommand command);
 
     record AddExpenseCommand(
+            String userId,
             String title,
             BigDecimal amount,
             String category,

@@ -1,9 +1,11 @@
 package com.expenseTracker.app.service;
 
 import com.expenseTracker.domain.exception.InvalidExpenseException;
+import com.expenseTracker.domain.exception.UserNotFoundException;
 import com.expenseTracker.domain.model.Expense;
 import com.expenseTracker.domain.port.in.AddExpenseService;
 import com.expenseTracker.domain.port.out.AddExpensePort;
+import com.expenseTracker.domain.port.out.GetUserPort;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -17,17 +19,23 @@ public class AddExpenseServiceImpl implements AddExpenseService {
     private static final int MAX_AMOUNT_SCALE = 2;
 
     private final AddExpensePort addExpensePort;
+    private final GetUserPort getUserPort;
 
-    public AddExpenseServiceImpl(AddExpensePort addExpensePort) {
+    public AddExpenseServiceImpl(AddExpensePort addExpensePort, GetUserPort getUserPort) {
         this.addExpensePort = addExpensePort;
+        this.getUserPort = getUserPort;
     }
 
     @Override
     public Expense addExpense(AddExpenseCommand command) {
         validate(command);
+        if (!getUserPort.existsById(command.userId())) {
+            throw new UserNotFoundException(command.userId());
+        }
         LocalDate date = command.date() != null ? command.date() : LocalDate.now();
 
-        Expense expense = new Expense(UUID.randomUUID().toString(), command.title().strip(), command.amount(),
+        Expense expense = new Expense(UUID.randomUUID().toString(), command.userId(),
+                command.title().strip(), command.amount(),
                 command.category(), date, command.note());
         return addExpensePort.save(expense);
     }

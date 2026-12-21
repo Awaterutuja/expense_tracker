@@ -5,5 +5,5 @@ import java.time.YearMonth;
 
 public interface GetMonthlySummaryService {
 
-    MonthlySummary getSummary(YearMonth month);
+    MonthlySummary getSummary(String userId, YearMonth month);
 }

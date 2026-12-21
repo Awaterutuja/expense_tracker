@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,15 +30,16 @@ public class ExpenseController {
     }
 
     @PostMapping
-    public ResponseEntity<ExpenseResponse> addExpense(@RequestBody ExpenseRequest request) {
-        AddExpenseCommand command = new AddExpenseCommand(request.title(), request.amount(),
+    public ResponseEntity<ExpenseResponse> addExpense(@RequestHeader(ApiHeaders.USER_ID) String userId,
+                                                      @RequestBody ExpenseRequest request) {
+        AddExpenseCommand command = new AddExpenseCommand(userId, request.title(), request.amount(),
                 request.category(), request.date(), request.note());
         Expense saved = addExpenseService.addExpense(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(new ExpenseResponse(List.of(saved)));
     }
 
     @GetMapping
-    public ResponseEntity<ExpenseResponse> getAllExpenses() {
-        return ResponseEntity.ok(new ExpenseResponse(getExpenseService.getAll()));
+    public ResponseEntity<ExpenseResponse> getAllExpenses(@RequestHeader(ApiHeaders.USER_ID) String userId) {
+        return ResponseEntity.ok(new ExpenseResponse(getExpenseService.getAll(userId)));
     }
 }

@@ -6,6 +6,6 @@ import java.util.List;
 
 public interface GetIncomePort {
 
-    /** Returns incomes with a date in the half-open range [fromInclusive, toExclusive). */
-    List<Income> findByDateRange(LocalDate fromInclusive, LocalDate toExclusive);
+    /** Returns the user's incomes with a date in the half-open range [fromInclusive, toExclusive). */
+    List<Income> findByDateRange(String userId, LocalDate fromInclusive, LocalDate toExclusive);
 }

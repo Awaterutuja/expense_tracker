@@ -5,7 +5,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 public interface GetExpenseService {
-    List<Expense> getAll();
+    List<Expense> getAll(String userId);
 
-    List<Expense> getByMonth(YearMonth month);
+    List<Expense> getByMonth(String userId, YearMonth month);
 }

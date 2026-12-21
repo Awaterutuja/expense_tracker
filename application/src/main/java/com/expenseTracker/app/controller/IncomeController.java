@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,8 +33,9 @@ public class IncomeController {
     }
 
     @PostMapping
-    public ResponseEntity<IncomeResponse> addIncome(@RequestBody IncomeRequest request) {
-        AddIncomeCommand command = new AddIncomeCommand(request.source(), request.amount(),
+    public ResponseEntity<IncomeResponse> addIncome(@RequestHeader(ApiHeaders.USER_ID) String userId,
+                                                    @RequestBody IncomeRequest request) {
+        AddIncomeCommand command = new AddIncomeCommand(userId, request.source(), request.amount(),
                 request.date(), request.note());
         Income saved = addIncomeService.addIncome(command);
         return ResponseEntity.status(HttpStatus.CREATED).body(new IncomeResponse(List.of(saved)));
@@ -41,8 +43,9 @@ public class IncomeController {
 
     @GetMapping
     public ResponseEntity<IncomeResponse> getIncomes(
+            @RequestHeader(ApiHeaders.USER_ID) String userId,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month) {
         YearMonth target = month != null ? month : YearMonth.now();
-        return ResponseEntity.ok(new IncomeResponse(getIncomeService.getByMonth(target)));
+        return ResponseEntity.ok(new IncomeResponse(getIncomeService.getByMonth(userId, target)));
     }
 }

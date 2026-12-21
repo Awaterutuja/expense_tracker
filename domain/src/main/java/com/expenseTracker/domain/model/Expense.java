@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 public record Expense(
         String id,
+        String userId,
         String title,
         BigDecimal amount,
         String category,

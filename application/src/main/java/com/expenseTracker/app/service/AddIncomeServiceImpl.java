@@ -1,9 +1,11 @@
 package com.expenseTracker.app.service;
 
 import com.expenseTracker.domain.exception.InvalidIncomeException;
+import com.expenseTracker.domain.exception.UserNotFoundException;
 import com.expenseTracker.domain.model.Income;
 import com.expenseTracker.domain.port.in.AddIncomeService;
 import com.expenseTracker.domain.port.out.AddIncomePort;
+import com.expenseTracker.domain.port.out.GetUserPort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -17,17 +19,23 @@ public class AddIncomeServiceImpl implements AddIncomeService {
     private static final int MAX_AMOUNT_SCALE = 2;
 
     private final AddIncomePort addIncomePort;
+    private final GetUserPort getUserPort;
 
-    public AddIncomeServiceImpl(AddIncomePort addIncomePort) {
+    public AddIncomeServiceImpl(AddIncomePort addIncomePort, GetUserPort getUserPort) {
         this.addIncomePort = addIncomePort;
+        this.getUserPort = getUserPort;
     }
 
     @Override
     public Income addIncome(AddIncomeCommand command) {
         validate(command);
+        if (!getUserPort.existsById(command.userId())) {
+            throw new UserNotFoundException(command.userId());
+        }
         LocalDate date = command.date() != null ? command.date() : LocalDate.now();
 
-        Income income = new Income(UUID.randomUUID().toString(), command.source().strip(), command.amount(),
+        Income income = new Income(UUID.randomUUID().toString(), command.userId(),
+                command.source().strip(), command.amount(),
                 date, command.note());
         return addIncomePort.save(income);
     }

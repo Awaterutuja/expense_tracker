@@ -15,29 +15,31 @@ import java.util.List;
 public class ExpensePersistenceAdapter implements AddExpensePort, GetExpensePort {
 
     private static final String INSERT_EXPENSE = """
-            INSERT INTO expense_tracker.expenses (id, title, amount, category, expense_date, note)
-            VALUES (:id, :title, :amount, :category, :expenseDate, :note)
+            INSERT INTO expense_tracker.expenses (id, user_id, title, amount, category, expense_date, note)
+            VALUES (:id, :userId, :title, :amount, :category, :expenseDate, :note)
             """;
 
     private static final String SELECT_ALL_EXPENSES = """
-            SELECT id, title, amount, category, expense_date, note
+            SELECT id, user_id, title, amount, category, expense_date, note
             FROM expense_tracker.expenses
+            WHERE user_id = :userId
             ORDER BY expense_date DESC
             """;
 
     private static final String SELECT_EXPENSES_BY_DATE_RANGE = """
-            SELECT id, title, amount, category, expense_date, note
+            SELECT id, user_id, title, amount, category, expense_date, note
             FROM expense_tracker.expenses
-            WHERE expense_date >= :fromDate AND expense_date < :toDate
+            WHERE user_id = :userId AND expense_date >= :fromDate AND expense_date < :toDate
             ORDER BY expense_date DESC
             """;
 
     private static final RowMapper<Expense> EXPENSE_ROW_MAPPER = (rs, rowNum) -> new Expense(
             rs.getString("id"),
+            rs.getString("user_id"),
             rs.getString("title"),
             rs.getBigDecimal("amount"),
             rs.getString("category"),
-            rs.getObject("expense_date", java.time.LocalDate.class),
+            rs.getObject("expense_date", LocalDate.class),
             rs.getString("note"));
 
     private final JdbcClient jdbcClient;
@@ -51,6 +53,7 @@ public class ExpensePersistenceAdapter implements AddExpensePort, GetExpensePort
     public Expense save(Expense expense) {
         jdbcClient.sql(INSERT_EXPENSE)
                 .param("id", expense.id())
+                .param("userId", expense.userId())
                 .param("title", expense.title())
                 .param("amount", expense.amount())
                 .param("category", expense.category())
@@ -63,16 +66,18 @@ public class ExpensePersistenceAdapter implements AddExpensePort, GetExpensePort
 
     @Override
     @Transactional(readOnly = true)
-    public List<Expense> findAll() {
+    public List<Expense> findAll(String userId) {
         return jdbcClient.sql(SELECT_ALL_EXPENSES)
+                .param("userId", userId)
                 .query(EXPENSE_ROW_MAPPER)
                 .list();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Expense> findByDateRange(LocalDate fromInclusive, LocalDate toExclusive) {
+    public List<Expense> findByDateRange(String userId, LocalDate fromInclusive, LocalDate toExclusive) {
         return jdbcClient.sql(SELECT_EXPENSES_BY_DATE_RANGE)
+                .param("userId", userId)
                 .param("fromDate", fromInclusive)
                 .param("toDate", toExclusive)
                 .query(EXPENSE_ROW_MAPPER)

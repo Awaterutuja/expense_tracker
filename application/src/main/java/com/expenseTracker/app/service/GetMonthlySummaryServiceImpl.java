@@ -27,9 +27,9 @@ public class GetMonthlySummaryServiceImpl implements GetMonthlySummaryService {
     }
 
     @Override
-    public MonthlySummary getSummary(YearMonth month) {
-        List<Income> incomes = getIncomeService.getByMonth(month);
-        List<Expense> expenses = getExpenseService.getByMonth(month);
+    public MonthlySummary getSummary(String userId, YearMonth month) {
+        List<Income> incomes = getIncomeService.getByMonth(userId, month);
+        List<Expense> expenses = getExpenseService.getByMonth(userId, month);
 
         BigDecimal totalIncome = incomes.stream().map(Income::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal totalExpenses = expenses.stream().map(Expense::amount).reduce(BigDecimal.ZERO, BigDecimal::add);

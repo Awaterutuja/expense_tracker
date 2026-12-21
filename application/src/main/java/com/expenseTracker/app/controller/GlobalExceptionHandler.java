@@ -1,7 +1,10 @@
 package com.expenseTracker.app.controller;
 
 import com.expenseTracker.domain.exception.InvalidExpenseException;
+import com.expenseTracker.domain.exception.DuplicateEmailException;
 import com.expenseTracker.domain.exception.InvalidIncomeException;
+import com.expenseTracker.domain.exception.InvalidUserException;
+import com.expenseTracker.domain.exception.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -33,6 +36,27 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleInvalidIncome(InvalidIncomeException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Invalid income");
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidUserException.class)
+    public ProblemDetail handleInvalidUser(InvalidUserException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Invalid user");
+        return problem;
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ProblemDetail handleUserNotFound(UserNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("User not found");
+        return problem;
+    }
+
+    @ExceptionHandler(DuplicateEmailException.class)
+    public ProblemDetail handleDuplicateEmail(DuplicateEmailException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Email already in use");
         return problem;
     }
 

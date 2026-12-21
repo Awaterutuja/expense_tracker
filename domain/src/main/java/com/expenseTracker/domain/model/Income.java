@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 public record Income(
         String id,
+        String userId,
         String source,
         BigDecimal amount,
         LocalDate date,
